@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ayonz Manga Reader - Baca Komik Sub Indo</title>
+    <!-- Font Awesome 6 (Free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- AnimeJS buat efek dikit -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c10;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, 'Inter', sans-serif;
+            color: #eef5ff;
+            line-height: 1.5;
+        }
+
+        /* Scrollbar kustom */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1f2c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #f59e0b;
+            border-radius: 12px;
+        }
+
+        /* Header + Navbar */
+        .top-header {
+            background: rgba(10, 12, 16, 0.92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid #f59e0b30;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo h1 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFB347, #FF7E05);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            font-size: 0.8rem;
+            color: #aaa;
+            display: block;
+        }
+        .search-area {
+            display: flex;
+            gap: 10px;
+            background: #1e1f2c;
+            padding: 6px 12px;
+            border-radius: 60px;
+            border: 1px solid #2a2c3b;
+        }
+        .search-area input {
+            background: transparent;
+            border: none;
+            padding: 8px 12px;
+            width: 240px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .search-area button {
+            background: #f59e0b;
+            border: none;
+            border-radius: 40px;
+            padding: 0 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #0a0c10;
+        }
+        .search-area button:hover {
+            background: #ffb347;
+            transform: scale(0.97);
+        }
+        .wa-channel {
+            background: #25D36620;
+            border: 1px solid #25D366;
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .wa-channel a {
+            color: #25D366;
+            text-decoration: none;
+        }
+        .wa-channel:hover {
+            background: #25D36640;
+            transform: translateY(-2px);
+        }
+
+        /* Container utama + manga grid */
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .manga-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 28px;
+            margin-top: 30px;
+        }
+        .manga-card {
+            background: #14161f;
+            border-radius: 24px;
+            overflow: hidden;
+            transition: 0.25s ease;
+            cursor: pointer;
+            border: 1px solid #2a2c3b;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+        }
+        .manga-card:hover {
+            transform: translateY(-8px);
+            border-color: #f59e0b;
+            box-shadow: 0 20px 30px -12px black;
+        }
+        .manga-cover {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #00000055;
+        }
+        .manga-info {
+            padding: 16px;
+        }
+        .manga-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .manga-info p {
+            font-size: 0.75rem;
+            color: #b9c3db;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .status-badge {
+            display: inline-block;
+            margin-top: 8px;
+            background: #f59e0b20;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #f59e0b;
+        }
+
+        /* Reader panel (buat baca chapter) */
+        .reader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000dd;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        .reader-container {
+            max-width: 900px;
+            width: 100%;
+            background: #0c0e14;
+            margin: 40px auto;
+            border-radius: 32px;
+            padding: 20px;
+            position: relative;
+        }
+        .close-reader {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 32px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+        .chapter-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        .manga-page-img {
+            width: 100%;
+            margin: 10px 0;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px black;
+        }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 10px;
+        }
+        .chapter-nav button {
+            background: #f59e0b;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Kolom Kritik & Saran (UI minimalis) */
+        .feedback-section {
+            margin-top: 70px;
+            background: #0f111a;
+            border-radius: 28px;
+            padding: 28px 20px;
+            border: 1px solid #2a2c3b;
+            text-align: center;
+        }
+        .feedback-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .feedback-btn {
+            background: #1e1f2c;
+            padding: 12px 28px;
+            border-radius: 50px;
+            text-decoration: none;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.2s;
+            border: 1px solid #3a3c4f;
+        }
+        .feedback-btn i {
+            font-size: 1.3rem;
+        }
+        .feedback-btn:hover {
+            background: #f59e0b;
+            color: black;
+            border-color: #f59e0b;
+        }
+        footer {
+            text-align: center;
+            padding: 35px 20px;
+            border-top: 1px solid #1f2230;
+            margin-top: 40px;
+            font-size: 0.8rem;
+            color: #8f9bb3;
+        }
+        @media (max-width: 640px) {
+            .top-header { flex-direction: column; align-items: stretch; }
+            .search-area input { width: 100%; }
+            .manga-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        }
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #f59e0b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="top-header">
+    <div class="logo">
+        <h1>📘 Ayonz Manga</h1>
+        <span>Baca Komik Sub Indo • No Batas</span>
+    </div>
+    <div class="search-area">
+        <input type="text" id="searchInput" placeholder="Cari manga favoritmu..." value="One Piece">
+        <button id="searchBtn"><i class="fas fa-search"></i> Cari</button>
+    </div>
+    <div class="wa-channel">
+        <i class="fab fa-whatsapp"></i>
+        <a href="https://whatsapp.com/channel/0029Vb6Wf2oCcW4ok7Cn9r44" target="_blank">Join Channel WA</a>
+    </div>
+</div>
+
+<div class="container">
+    <div id="mangaListContainer" class="manga-grid">
+        <div class="loading">🔥 Memuat manga terpopuler... 🔥</div>
+    </div>
+
+    <!-- Section Kritik & Saran minimalis -->
+    <div class="feedback-section">
+        <h3><i class="fas fa-comment-dots"></i> Kritik & Saran untuk Ayonz</h3>
+        <div class="feedback-buttons">
+            <a href="mailto:ayonsoulfounder@gmail.com?subject=Kritik/Saran%20Manga%20Ayonz" class="feedback-btn"><i class="fas fa-envelope"></i> Email</a>
+            <a href="https://wa.me/6282111168765?text=Halo%20Ayonz%2C%20saya%20mau%20kritik%2Fsaran%20tentang%20website%20manga" class="feedback-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        </div>
+        <p style="font-size:0.8rem; margin-top: 12px;">Kritik membangun sangat berarti bagi kami.</p>
+    </div>
+</div>
+
+<footer>
+    <p>© 2025 Ayonz Manga Reader — All manga content provided by MangaDex. Hak cipta milik masing-masing publisher.</p>
+    <p>#AyonzArchive • Baca manga dengan subtitle Indonesia (jika tersedia)</p>
+</footer>
+
+<!-- Reader modal -->
+<div id="readerModal" class="reader-overlay">
+    <div class="reader-container">
+        <button class="close-reader" id="closeReaderBtn">&times;</button>
+        <div id="readerContent">
+            <div class="loading">Memuat chapter...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- MANGADEX FULL API (via fetch proxy) ----------
+    // Karena MangaDex API v5 bisa diakses via CORS, kita panggil langsung.
+    const BASE_URL = "https://api.mangadex.org";
+    
+    let currentMangaId = null;
+    let currentChapters = [];
+    let currentChapterIndex = 0;
+    let currentPages = [];
+
+    // Fungsi fetch manga populer + search
+    async function fetchManga(searchQuery = "One Piece", limit = 24) {
+        const container = document.getElementById("mangaListContainer");
+        container.innerHTML = '<div class="loading">🔍 Mencari manga keren... 🔍</div>';
+        try {
+            let url = `${BASE_URL}/manga?limit=${limit}&includes[]=cover_art&includes[]=author&order[followedCount]=desc&availableTranslatedLanguage[]=id&availableTranslatedLanguage[]=en`;
+            if (searchQuery && searchQuery.trim() !== "") {
+                url = `${BASE_URL}/manga?limit=${limit}&includes[]=cover_art&title=${encodeURIComponent(searchQuery)}&order[relevance]=desc&availableTranslatedLanguage[]=id&availableTranslatedLanguage[]=en`;
+            }
+            const res = await fetch(url);
+            const data = await res.json();
+            if (!data.data || data.data.length === 0) throw new Error("Manga tidak ditemukan, goblok!");
+            renderMangaList(data.data);
+        } catch (err) {
+            container.innerHTML = `<div class="loading">⚠️ Gagal ambil manga: ${err.message}. Coba lagi. ⚠️</div>`;
+        }
+    }
+
+    // Render grid manga
+    function renderMangaList(mangas) {
+        const container = document.getElementById("mangaListContainer");
+        container.innerHTML = "";
+        mangas.forEach(manga => {
+            const mangaId = manga.id;
+            const title = manga.attributes.title?.en || Object.values(manga.attributes.title)[0] || "Tanpa Judul";
+            const description = manga.attributes.description?.en || "Tidak ada sinopsis.";
+            const status = manga.attributes.status || "unknown";
+            let coverFile = "";
+            const coverRel = manga.relationships.find(rel => rel.type === "cover_art");
+            if (coverRel && coverRel.attributes?.fileName) {
+                coverFile = coverRel.attributes.fileName;
+            }
+            const coverUrl = coverFile ? `https://uploads.mangadex.org/covers/${mangaId}/${coverFile}` : "https://via.placeholder.com/200x280?text=No+Cover";
+            
+            const card = document.createElement("div");
+            card.className = "manga-card";
+            card.innerHTML = `
+                <img class="manga-cover" src="${coverUrl}" loading="lazy" alt="${title}">
+                <div class="manga-info">
+                    <h3>${title.substring(0, 35)}</h3>
+                    <p>${description.substring(0, 85)}...</p>
+                    <span class="status-badge">${status.toUpperCase()}</span>
+                </div>
+            `;
+            card.addEventListener("click", () => openMangaChapters(mangaId, title));
+            container.appendChild(card);
+        });
+    }
+
+    // Buka daftar chapter dan langsung baca chapter Indo/English
+    async function openMangaChapters(mangaId, mangaTitle) {
+        currentMangaId = mangaId;
+        try {
+            const res = await fetch(`${BASE_URL}/manga/${mangaId}/feed?limit=100&translatedLanguage[]=id&translatedLanguage[]=en&order[chapter]=asc`);
+            const data = await res.json();
+            const chapters = data.data.filter(ch => ch.attributes.chapter && !isNaN(parseFloat(ch.attributes.chapter))).sort((a,b) => parseFloat(a.attributes.chapter) - parseFloat(b.attributes.chapter));
+            if(chapters.length === 0) {
+                alert("Gak ada chapter Indonesia/English, coba manga lain, tolol!");
+                return;
+            }
+            currentChapters = chapters;
+            currentChapterIndex = 0;
+            // Langsung baca chapter pertama
+            loadChapterPages(currentChapters[0].id, mangaTitle);
+            const modal = document.getElementById("readerModal");
+            modal.style.display = "flex";
+        } catch(e) {
+            alert("Error ambil chapter: " + e.message);
+        }
+    }
+
+    async function loadChapterPages(chapterId, mangaTitle) {
+        const readerDiv = document.getElementById("readerContent");
+        readerDiv.innerHTML = '<div class="loading">📖 Memuat halaman manga...</div>';
+        try {
+            const res = await fetch(`${BASE_URL}/at-home/server/${chapterId}`);
+            const data = await res.json();
+            if(!data.chapter || !data.chapter.data) throw new Error("gagal dapetin halaman");
+            const baseUrl = data.baseUrl;
+            const chapterHash = data.chapter.hash;
+            const pagesArr = data.chapter.data;
+            currentPages = pagesArr.map(page => `${baseUrl}/data/${chapterHash}/${page}`);
+            displayCurrentChapter(mangaTitle);
+        } catch(err) {
+            readerDiv.innerHTML = `<div class="loading">Gagal load halaman: ${err.message}</div>`;
+        }
+    }
+
+    function displayCurrentChapter(mangaTitle) {
+        const readerDiv = document.getElementById("readerContent");
+        const chapter = currentChapters[currentChapterIndex];
+        const chapNum = chapter.attributes.chapter || "?";
+        const title = chapter.attributes.title ? ` - ${chapter.attributes.title}` : "";
+        readerDiv.innerHTML = `
+            <h3 class="chapter-title">${mangaTitle} | Chapter ${chapNum} ${title}</h3>
+            <div id="pagesContainer"></div>
+            <div class="chapter-nav">
+                <button id="prevChapBtn" ${currentChapterIndex === 0 ? 'disabled' : ''}>⏮️ Prev Chapter</button>
+                <button id="nextChapBtn" ${currentChapterIndex === currentChapters.length-1 ? 'disabled' : ''}>Next Chapter ⏭️</button>
+            </div>
+        `;
+        const pagesContainer = document.getElementById("pagesContainer");
+        currentPages.forEach(pageUrl => {
+            const img = document.createElement("img");
+            img.src = pageUrl;
+            img.classList.add("manga-page-img");
+            img.loading = "lazy";
+            pagesContainer.appendChild(img);
+        });
+
+        document.getElementById("prevChapBtn")?.addEventListener("click", async () => {
+            if(currentChapterIndex > 0) {
+                currentChapterIndex--;
+                await loadChapterPages(currentChapters[currentChapterIndex].id, mangaTitle);
+            }
+        });
+        document.getElementById("nextChapBtn")?.addEventListener("click", async () => {
+            if(currentChapterIndex < currentChapters.length-1) {
+                currentChapterIndex++;
+                await loadChapterPages(currentChapters[currentChapterIndex].id, mangaTitle);
+            }
+        });
+    }
+
+    // Event search + default
+    document.getElementById("searchBtn").addEventListener("click", () => {
+        const query = document.getElementById("searchInput").value;
+        fetchManga(query);
+    });
+    document.getElementById("closeReaderBtn").addEventListener("click", () => {
+        document.getElementById("readerModal").style.display = "none";
+    });
+    window.addEventListener("click", (e) => {
+        const modal = document.getElementById("readerModal");
+        if(e.target === modal) modal.style.display = "none";
+    });
+
+    // Inisialisasi: load manga populer (dengan dukungan Indo)
+    fetchManga("One Piece");
+</script>
+</body>
+</html>
